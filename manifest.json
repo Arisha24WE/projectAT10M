@@ -1,0 +1,18 @@
+{
+  "name": "PROJECT 10M",
+  "short_name": "10M",
+  "description": "Личный виртуальный банк достижений",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0c0b10",
+  "theme_color": "#0c0b10",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

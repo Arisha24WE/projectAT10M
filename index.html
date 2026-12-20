@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0b10">
+<meta name="description" content="PROJECT 10M — личный виртуальный банк достижений">
+<title>PROJECT 10M</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0b10;
+  --panel:#16141c;
+  --panel2:#1e1b26;
+  --text:#f5f2fa;
+  --muted:#9b93a8;
+  --purple:#9b30ff;
+  --purple2:#c45bff;
+  --gold:#f0c14b;
+  --green:#4ade80;
+  --red:#fb7185;
+  --line:rgba(255,255,255,.07);
+  --shadow:0 20px 50px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(155,48,255,.18), transparent),
+    radial-gradient(ellipse 40% 30% at 90% 20%, rgba(240,193,75,.06), transparent),
+    var(--bg);
+  color:var(--text);
+  font-family:Manrope,system-ui,sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  max-width:100vw;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;background:none;color:inherit}
+.app{width:min(1100px,100%);margin:0 auto;padding:22px 16px 120px;overflow-x:hidden}
+
+/* Topbar */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{
+  width:44px;height:44px;border-radius:14px;
+  background:#0a0a0a;
+  display:grid;place-items:center;
+  box-shadow:0 8px 28px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08);
+  overflow:hidden;position:relative;
+}
+.brand-mark svg{width:34px;height:22px;display:block}
+.brand-name{font-family:Unbounded;font-size:13px;font-weight:700;letter-spacing:.06em}
+.brand-sub{font-size:10px;color:var(--muted);letter-spacing:.18em;margin-top:2px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{
+  width:42px;height:42px;border-radius:13px;
+  background:var(--panel);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:18px;
+  transition:.2s;
+}
+.icon-btn:hover{background:var(--panel2);border-color:rgba(155,48,255,.4)}
+.profile-dot{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,#3d2458,#5a2d7a);
+  display:grid;place-items:center;font-weight:800;color:#e8c0ff;
+}
+
+/* Pages */
+.page{display:none;animation:fadeIn .25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.eyebrow{font-size:11px;color:var(--purple2);font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{font-family:Unbounded;font-size:clamp(22px,4vw,28px);font-weight:700;margin:6px 0 0;letter-spacing:-.04em}
+.subheading{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.5}
+
+/* Hero / Balance */
+/* Bank-card style balance */
+.hero-wrap{margin-bottom:18px;perspective:900px}
+.hero{
+  position:relative;overflow:hidden;
+  border-radius:22px;
+  padding:22px 24px 20px;
+  min-height:190px;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.18) 0%, transparent 42%),
+    linear-gradient(160deg, #1a9b5c 0%, #0d7a45 38%, #086b3a 70%, #055530 100%);
+  box-shadow:
+    0 18px 40px rgba(8,90,50,.35),
+    0 2px 0 rgba(255,255,255,.12) inset,
+    0 -1px 0 rgba(0,0,0,.2) inset;
+  color:#f4fff8;
+  transform:rotateX(2deg);
+  transition:transform .25s ease, box-shadow .25s ease;
+}
+.hero:active{transform:rotateX(0) scale(.99)}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 100% 0%, rgba(255,255,255,.2), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(0,0,0,.15), transparent 50%);
+  pointer-events:none;
+}
+.hero::after{
+  content:"";position:absolute;
+  width:140%;height:60%;
+  left:-20%;top:-30%;
+  background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.12) 48%, transparent 62%);
+  transform:rotate(-8deg);
+  pointer-events:none;
+}
+.hero-content{position:relative;z-index:1;display:flex;flex-direction:column;min-height:150px}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:auto}
+.hero-label{
+  font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  opacity:.75;
+}
+.card-chip{
+  width:42px;height:32px;border-radius:7px;
+  background:linear-gradient(145deg,#e8d48b 0%,#c9a84c 45%,#a8862e 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 2px 6px rgba(0,0,0,.25);
+  position:relative;
+}
+.card-chip::before{
+  content:"";position:absolute;inset:6px 5px;
+  border:1px solid rgba(0,0,0,.18);border-radius:3px;
+  background:linear-gradient(90deg, transparent 45%, rgba(0,0,0,.12) 50%, transparent 55%);
+}
+.card-brand{
+  font-family:Unbounded;font-size:10px;font-weight:700;letter-spacing:.12em;
+  opacity:.85;text-align:right;
+}
+.balance-row{display:flex;align-items:baseline;gap:6px;margin:18px 0 14px}
+.balance{
+  font-family:Unbounded;font-size:clamp(34px,7vw,46px);font-weight:700;
+  letter-spacing:-.04em;
+  text-shadow:0 2px 16px rgba(0,0,0,.25);
+  color:#fff;
+}
+.balance small{font-size:.42em;opacity:.9;font-weight:600}
+.hero-bottom{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  font-size:11px;font-weight:700;opacity:.9;margin-top:auto;
+}
+.progress-wrap{flex:1;min-width:120px;height:6px;border-radius:20px;background:rgba(0,0,0,.25);overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#fff,#c8f7d8);border-radius:20px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.hero-percent{opacity:.85;white-space:nowrap}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:26px}
+.stat-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 15px;
+}
+.stat-label{font-size:10px;color:var(--muted);font-weight:600}
+.stat-value{font-family:Unbounded;font-size:16px;font-weight:600;margin-top:6px;letter-spacing:-.03em}
+.stat-value.green{color:var(--green)}
+.stat-value.gold{color:var(--gold)}
+
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}
+.section-head h2{font-family:Unbounded;font-size:13px;font-weight:600}
+.text-link{color:var(--purple2);font-size:12px;font-weight:800}
+
+/* Task cards */
+.home-task-list,.task-list{display:grid;gap:10px}
+.task-list{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.task-card,.home-task{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:16px;transition:.2s;
+}
+.task-card:hover{border-color:rgba(155,48,255,.3);transform:translateY(-1px)}
+.task-card.in-progress{border-color:rgba(240,193,75,.4);box-shadow:0 0 0 1px rgba(240,193,75,.15)}
+.task-card.done{opacity:.7}
+.task-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.badge{
+  font-size:10px;font-weight:800;padding:5px 10px;border-radius:999px;
+}
+.badge.cat{background:#2d1a45;color:#d4a5ff}
+.badge.daily{background:#1a2e1f;color:#86efac}
+.badge.weekly{background:#2a2410;color:#fcd34d}
+.badge.timer{background:#2a2010;color:var(--gold)}
+.status{font-size:10px;color:var(--muted);font-weight:600}
+.task-card h3{font-size:14px;font-weight:700;line-height:1.35;margin-bottom:6px}
+.task-desc{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:12px}
+.task-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.reward{font-size:13px;font-weight:800;color:var(--green)}
+.task-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+.home-task{display:flex;align-items:center;gap:12px;padding:13px 14px}
+.home-task-mark{
+  width:36px;height:36px;border-radius:12px;background:#2a1a40;
+  display:grid;place-items:center;color:#d4a5ff;font-weight:800;flex-shrink:0;
+}
+.home-task-copy{flex:1;min-width:0}
+.home-task-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-task-meta{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* Buttons */
+.btn{
+  border-radius:13px;padding:11px 16px;font-size:12px;font-weight:800;
+  background:linear-gradient(110deg,#7c1ab8,#b44dff);
+  color:#fff;box-shadow:0 6px 20px rgba(155,48,255,.3);
+  transition:.2s;
+}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn.secondary{background:var(--panel2);box-shadow:none;border:1px solid var(--line)}
+.btn.ghost{background:transparent;box-shadow:none;border:1px solid var(--line);color:var(--muted)}
+.btn.danger{background:#3a1a22;color:#fda4af;box-shadow:none}
+.btn.gold{background:linear-gradient(110deg,#b8860b,#f0c14b);color:#1a1200;box-shadow:0 6px 20px rgba(240,193,75,.25)}
+.btn.small{padding:8px 11px;border-radius:10px;font-size:11px}
+
+.filters{
+  display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;
+  margin:14px 0;padding-bottom:2px;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none; /* Firefox */
+}
+.filters::-webkit-scrollbar{display:none;height:0} /* Chrome/Safari */
+.chip{
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);
+  border-radius:999px;padding:8px 12px;font-size:11px;font-weight:700;white-space:nowrap;
+  flex-shrink:0;
+}
+.chip.active{background:#3d1a5c;border-color:#9b30ff;color:#f0d4ff}
+
+.empty{
+  border:1px dashed #3a3545;border-radius:18px;padding:28px;text-align:center;
+  color:var(--muted);font-size:13px;line-height:1.6;
+}
+.empty-icon{font-size:28px;margin-bottom:8px}
+
+/* Transactions */
+.transactions{display:grid;gap:8px}
+.transaction{
+  display:flex;align-items:center;gap:12px;padding:13px 14px;
+  background:var(--panel);border:1px solid var(--line);border-radius:15px;
+}
+.tx-icon{
+  width:38px;height:38px;border-radius:12px;background:#2a1a40;
+  display:grid;place-items:center;font-size:16px;flex-shrink:0;
+}
+.tx-info{flex:1;min-width:0}
+.tx-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-date{font-size:10px;color:var(--muted);margin-top:3px}
+.tx-amount{font-size:14px;font-weight:800;white-space:nowrap}
+.positive{color:var(--green)}.negative{color:var(--red)}
+
+/* Achievements */
+.achievement-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.achievement{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:18px;text-align:center;transition:.25s;
+}
+.achievement.unlocked{
+  border-color:rgba(240,193,75,.45);
+  background:linear-gradient(160deg,#2a2210,#1e1b26);
+  box-shadow:0 0 24px rgba(240,193,75,.12);
+}
+.achievement .medal{font-size:28px;margin-bottom:8px;filter:grayscale(1);opacity:.35;transition:.3s}
+.achievement.unlocked .medal{filter:none;opacity:1;transform:scale(1.08)}
+.achievement h3{font-size:12px;margin-bottom:4px}
+.achievement p{font-size:10px;color:var(--muted);line-height:1.4}
+.achievement.unlocked p{color:#e8d48b}
+
+/* Achievement unlock popup */
+.ach-popup{
+  display:none;position:fixed;inset:0;z-index:55;
+  background:rgba(6,4,12,.88);backdrop-filter:blur(10px);
+  align-items:center;justify-content:center;flex-direction:column;padding:20px;
+}
+.ach-popup.show{display:flex}
+.ach-popup-card{
+  background:linear-gradient(160deg,#2a2210,#1a1722);
+  border:1px solid rgba(240,193,75,.4);border-radius:24px;
+  padding:28px 24px;text-align:center;max-width:320px;width:100%;
+  box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 40px rgba(240,193,75,.15);
+  animation:popIn .45s cubic-bezier(.2,1.4,.3,1);
+}
+.ach-popup-medal{font-size:52px;margin-bottom:12px}
+.ach-popup-title{font-family:Unbounded;font-size:16px;font-weight:700;color:var(--gold);margin-bottom:6px}
+.ach-popup-desc{font-size:13px;color:var(--muted);line-height:1.45}
+
+/* Weekly day tracker */
+.day-track{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin:16px 0}
+.day-cell{
+  aspect-ratio:1;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;color:var(--muted);cursor:pointer;transition:.2s;
+}
+.day-cell .num{font-size:14px;font-family:Unbounded;color:var(--text)}
+.day-cell.done{background:#1a3d2e;border-color:rgba(74,222,128,.4);color:var(--green)}
+.day-cell.done .num{color:var(--green)}
+.day-cell.today{border-color:rgba(155,48,255,.5);box-shadow:0 0 0 1px rgba(155,48,255,.25)}
+.day-cell:active{transform:scale(.95)}
+.tracker-progress{font-size:12px;color:var(--muted);margin-bottom:8px}
+
+/* Settings */
+.settings-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px}
+.settings-card h3{font-size:14px;margin-bottom:14px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.setting-row:last-child{border:0}
+.setting-row span{font-size:12px}
+.setting-row input{max-width:180px}
+.field,input,select,textarea{
+  background:#25222e;border:1px solid var(--line);border-radius:12px;
+  color:var(--text);padding:11px 12px;width:100%;font-size:13px;outline:none;
+}
+.field:focus,input:focus,select:focus,textarea:focus{border-color:var(--purple)}
+.field-label{display:block;font-size:11px;color:#c4bcd0;font-weight:700;margin-bottom:6px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group.full{grid-column:1/-1}
+.notice{font-size:11px;color:var(--muted);line-height:1.55}
+
+/* Bottom nav */
+.bottom-nav{
+  position:fixed;z-index:20;bottom:max(12px,env(safe-area-inset-bottom));
+  left:50%;transform:translateX(-50%);
+  width:min(520px,calc(100% - 24px));
+  display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
+  padding:8px;background:rgba(22,20,28,.92);
+  border:1px solid rgba(255,255,255,.08);border-radius:22px;
+  backdrop-filter:blur(20px);box-shadow:0 12px 40px rgba(0,0,0,.5);
+}
+.nav-btn{
+  border-radius:14px;display:flex;flex-direction:column;align-items:center;
+  gap:3px;padding:7px 2px;font-size:9px;font-weight:700;color:var(--muted);
+}
+.nav-btn .nav-icon{font-size:17px}
+.nav-btn.active{background:#3d1a5c;color:#f0d4ff}
+
+/* Modals */
+.modal-backdrop{
+  display:none;position:fixed;inset:0;z-index:40;
+  background:rgba(8,6,14,.85);backdrop-filter:blur(8px);
+  padding:16px;align-items:center;justify-content:center;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  width:min(480px,100%);max-height:90vh;overflow:auto;
+  background:#1a1722;border:1px solid rgba(255,255,255,.1);
+  border-radius:24px;padding:22px;box-shadow:var(--shadow);
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-head h2{font-size:17px;font-family:Unbounded}
+.close{width:34px;height:34px;border-radius:10px;background:#2e2a38;font-size:18px;display:grid;place-items:center}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+
+/* Toast */
+.toast{
+  position:fixed;z-index:60;left:50%;bottom:100px;
+  transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:#f5eef8;color:#1a1224;border-radius:14px;
+  padding:12px 18px;font-size:13px;font-weight:800;
+  box-shadow:var(--shadow);transition:.3s;max-width:calc(100% - 32px);text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== MONEY ANIMATION (bank-like) ===== */
+.money-overlay{
+  display:none;position:fixed;inset:0;z-index:50;
+  background:rgba(6,4,12,.88);backdrop-filter:blur(12px);
+  align-items:center;justify-content:center;flex-direction:column;
+}
+.money-overlay.show{display:flex}
+.money-circle{
+  width:120px;height:120px;border-radius:50%;
+  background:linear-gradient(145deg,#1a3d2e,#0f2a1e);
+  border:3px solid var(--green);
+  display:grid;place-items:center;font-size:48px;
+  animation:popIn .5s cubic-bezier(.2,1.4,.3,1);
+  box-shadow:0 0 60px rgba(74,222,128,.3);
+}
+@keyframes popIn{
+  0%{transform:scale(0);opacity:0}
+  60%{transform:scale(1.15)}
+  100%{transform:scale(1);opacity:1}
+}
+.money-amount{
+  font-family:Unbounded;font-size:clamp(36px,8vw,52px);font-weight:700;
+  color:var(--green);margin:24px 0 8px;
+  animation:countUp .8s ease .2s both;
+}
+@keyframes countUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:none}
+}
+.money-label{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.1em}
+.money-task{font-size:14px;margin-top:12px;opacity:.8;max-width:280px;text-align:center}
+.money-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.particle{
+  position:absolute;width:8px;height:8px;border-radius:50%;
+  background:var(--green);opacity:0;
+  animation:particle 1.2s ease-out forwards;
+}
+@keyframes particle{
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(0)}
+}
+
+/* Daily quest banner */
+.quest-banner{
+  background:linear-gradient(135deg,#1a2e1f,#1e2a18);
+  border:1px solid rgba(74,222,128,.2);
+  border-radius:18px;padding:14px 16px;margin-bottom:16px;
+  display:flex;align-items:center;gap:12px;
+}
+.quest-banner .icon{font-size:24px}
+.quest-banner .text{flex:1}
+.quest-banner .title{font-size:13px;font-weight:800}
+.quest-banner .sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+.page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+
+.footer-note{font-size:10px;color:#5a5464;text-align:center;margin-top:28px}
+
+@media(max-width:640px){
+  .app{padding:16px 14px 120px}
+  .stats{gap:8px}
+  .stat-card{padding:12px 10px}
+  .stat-label{font-size:9px}
+  .stat-value{font-size:13px;word-break:break-word}
+  .form-grid{grid-template-columns:1fr}
+  .form-group.full{grid-column:auto}
+  .task-list{grid-template-columns:1fr}
+  .page-heading{flex-direction:column;align-items:stretch}
+  .page-heading .btn,.page-heading .toolbar{width:100%}
+  .page-heading .toolbar .btn{flex:1}
+  .hero-bottom{font-size:10px;gap:8px}
+  .hero-bottom span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .balance{font-size:clamp(28px,9vw,40px)}
+  .home-task-title,.tx-title{max-width:100%}
+  .quest-banner .sub{word-break:break-word}
+  h1{font-size:22px}
+  .subheading{font-size:12px}
+}
+</style>
+<link rel="icon" type="image/png" href="./icon.png">
+<link rel="apple-touch-icon" href="./icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PROJECT 10M">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.json">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-label="AT">
+        <!-- Letters AT only, similar composition to logo -->
+        <svg viewBox="0 0 68 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="atStripe" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#6b5cff"/>
+              <stop offset="100%" stop-color="#8b7cff"/>
+            </linearGradient>
+            <clipPath id="atClip"><rect width="68" height="40"/></clipPath>
+          </defs>
+          <g clip-path="url(#atClip)" font-family="Arial Black, Arial, sans-serif" font-weight="900">
+            <!-- back layer A (dark) slightly offset -->
+            <text x="2" y="32" font-size="34" fill="#4a4a4a">A</text>
+            <!-- purple diagonal band behind letters -->
+            <path d="M0 28 L28 0 L48 0 L12 40 Z" fill="url(#atStripe)" opacity="0.95"/>
+            <path d="M40 40 L68 8 L68 22 L52 40 Z" fill="url(#atStripe)" opacity="0.85"/>
+            <!-- main A light -->
+            <text x="0" y="31" font-size="34" fill="#e8e8e8">A</text>
+            <!-- T light gray -->
+            <text x="30" y="31" font-size="34" fill="#c8c8c8">T</text>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">PROJECT 10M</div>
+        <div class="brand-sub">ACHIEVEMENT BANK</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="quickAdd" title="Новое задание">＋</button>
+      <button class="icon-btn" id="rollQuests" title="Сгенерировать задания на сегодня">🎲</button>
+      <div class="profile-dot">А</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section class="page active" id="page-home">
+      <div class="hero-wrap">
+        <div class="hero">
+          <div class="hero-content">
+            <div class="hero-top">
+              <div>
+                <div class="hero-label">баланс</div>
+                <div class="card-brand" style="margin-top:6px;text-align:left">PROJECT 10M</div>
+              </div>
+              <div class="card-chip" aria-hidden="true"></div>
+            </div>
+            <div class="balance-row">
+              <div class="balance"><span id="balance">0</span> <small>₽</small></div>
+            </div>
+            <div class="hero-bottom">
+              <span id="goalLabel">цель 10 млн ₽</span>
+              <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+              <span class="hero-percent" id="progressText">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Заработано</div>
+          <div class="stat-value green" id="earned">0 ₽</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Выполнено</div>
+          <div class="stat-value" id="completedCount">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Серия дней</div>
+          <div class="stat-value gold" id="streak">0 🔥</div>
+        </div>
+      </div>
+
+      <div class="quest-banner" id="questBanner">
+        <div class="icon">☀️</div>
+        <div class="text">
+          <div class="title">Задания на сегодня</div>
+          <div class="sub" id="questBannerSub">Нажми 🎲 сверху, чтобы получить случайные испытания</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Активные испытания</h2>
+        <button class="text-link" data-page="tasks">Все →</button>
+      </div>
+      <div id="homeTasks" class="home-task-list"></div>
+
+      <div class="section-head" style="margin-top:28px">
+        <h2>Последние операции</h2>
+        <button class="text-link" data-page="history">История →</button>
+      </div>
+      <div id="recentTransactions" class="transactions"></div>
+      <div class="footer-note">PROJECT 10M · маленькие шаги → большая цель</div>
+    </section>
+
+    <!-- TASKS -->
+    <section class="page" id="page-tasks">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">твой путь</div>
+          <h1>Испытания</h1>
+          <div class="subheading">Выполняй реальные дела — получай виртуальные награды</div>
+        </div>
+        <div class="toolbar">
+          <button class="btn gold small" id="rollQuests2">🎲 На сегодня</button>
+          <button class="btn" id="addTaskBtn">＋ Новое</button>
+        </div>
+      </div>
+      <div class="filters" id="taskFilters"></div>
+      <div id="taskList" class="task-list"></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="page" id="page-history">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">движение средств</div>
+          <h1>История</h1>
+          <div class="subheading">Все начисления по виртуальному счёту</div>
+        </div>
+      </div>
+      <select class="field" id="historyFilter" style="max-width:200px;margin-bottom:14px">
+        <option value="all">Все операции</option>
+        <option value="income">Начисления</option>
+        <option value="expense">Списания</option>
+      </select>
+      <div id="allTransactions" class="transactions"></div>
+    </section>
+
+    <!-- ACHIEVEMENTS -->
+    <section class="page" id="page-achievements">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">победы</div>
+          <h1>Достижения</h1>
+          <div class="subheading">Каждый шаг имеет значение</div>
+        </div>
+      </div>
+      <div class="achievement-grid" id="achievementGrid"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">управление</div>
+          <h1>Настройки</h1>
+        </div>
+      </div>
+      <div class="settings-card">
+        <h3>Мой проект</h3>
+        <div class="setting-row">
+          <span>Название</span>
+          <input id="projectName" value="PROJECT 10M">
+        </div>
+        <div class="setting-row">
+          <span>Цель, ₽</span>
+          <input id="goalInput" type="number" min="1" value="10000000">
+        </div>
+        <div class="setting-row">
+          <span>Длина «недели», дней</span>
+          <input id="weekDaysInput" type="number" min="3" max="14" value="7" style="max-width:80px">
+        </div>
+        <p class="notice" style="margin-top:4px">Сколько дней длится недельное испытание (например 5 или 7). Считается с дня старта.</p>
+        <div style="display:flex;justify-content:flex-end;margin-top:12px">
+          <button class="btn small" id="saveSettings">Сохранить</button>
+        </div>
+      </div>
+      <div class="settings-card">
+        <h3>Категории</h3>
+        <div id="categorySettings"></div>
+        <div class="toolbar" style="margin-top:12px">
+          <input id="newCategory" placeholder="Новая категория" style="flex:1">
+          <button class="btn small" id="addCategory">Добавить</button>
+        </div>
+      </div>
+      <div class="settings-card">
+        <h3>Пул случайных заданий</h3>
+        <p class="notice" style="margin-bottom:10px">Из этого пула каждое утро выбираются дневные и недельные испытания. Можно редактировать и удалять.</p>
+        <div id="poolList"></div>
+        <button class="btn secondary small" id="addPoolItem" style="margin-top:10px">＋ Добавить в пул</button>
+      </div>
+      <div class="settings-card">
+        <h3>Данные</h3>
+        <p class="notice">Всё хранится только в этом браузере. Не очищай данные сайта.</p>
+        <div class="toolbar" style="margin-top:12px">
+          <button class="btn secondary small" id="exportData">Экспорт</button>
+          <button class="btn ghost small" id="importData">Импорт</button>
+          <button class="btn danger small" id="resetData">Сброс</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </div>
+      <div class="settings-card">
+        <h3>Важно</h3>
+        <p class="notice">Это игровая система. Баланс полностью виртуальный и не имеет реальной денежной стоимости.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-page="home"><span class="nav-icon">🏠</span>Главная</button>
+  <button class="nav-btn" data-page="tasks"><span class="nav-icon">✅</span>Задания</button>
+  <button class="nav-btn" data-page="history"><span class="nav-icon">💳</span>История</button>
+  <button class="nav-btn" data-page="achievements"><span class="nav-icon">🏆</span>Награды</button>
+  <button class="nav-btn" data-page="settings"><span class="nav-icon">⚙️</span>Ещё</button>
+</nav>
+
+<!-- Task Modal -->
+<div class="modal-backdrop" id="taskModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle">Новое испытание</h2>
+      <button class="close" id="closeModal">×</button>
+    </div>
+    <form id="taskForm">
+      <input type="hidden" id="editTaskId">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="field-label">Название</label>
+          <input id="taskTitle" maxlength="80" required placeholder="Например: 30 минут спорта">
+        </div>
+        <div class="form-group">
+          <label class="field-label">Категория</label>
+          <select id="taskCategory" class="field"></select>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Награда, ₽</label>
+          <input id="taskReward" type="number" min="1" required placeholder="50000">
+        </div>
+        <div class="form-group">
+          <label class="field-label">Тип</label>
+          <select id="taskType" class="field">
+            <option value="custom">Обычное</option>
+            <option value="daily">Дневное</option>
+            <option value="weekly">Недельное</option>
+          </select>
+        </div>
+        <div class="form-group" id="taskDaysGroup" style="display:none">
+          <label class="field-label">Дней в испытании</label>
+          <input id="taskDays" type="number" min="3" max="14" value="7" placeholder="7">
+        </div>
+        <div class="form-group full">
+          <label class="field-label">Описание / условие</label>
+          <textarea id="taskDesc" rows="2" maxlength="200" placeholder="Как понять, что выполнено?"></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" id="cancelModal">Отмена</button>
+        <button type="submit" class="btn">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirm start -->
+<div class="modal-backdrop" id="startModal">
+  <div class="modal">
+    <div class="modal-head"><h2>Начать испытание?</h2><button class="close" id="closeStart">×</button></div>
+    <p id="startText" class="subheading" style="margin-bottom:8px"></p>
+    <p class="notice" id="startDeadline"></p>
+    <div class="modal-actions">
+      <button class="btn secondary" id="cancelStart">Отмена</button>
+      <button class="btn gold" id="confirmStart">Начать!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm complete -->
+<div class="modal-backdrop" id="completeModal">
+  <div class="modal">
+    <div class="modal-head"><h2>Задание выполнено?</h2><button class="close" id="closeComplete">×</button></div>
+    <p id="completeText" class="subheading"></p>
+    <div class="modal-actions">
+      <button class="btn secondary" id="cancelComplete">Ещё нет</button>
+      <button class="btn" id="confirmComplete">Да, зачислить!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete confirm -->
+<div class="modal-backdrop" id="deleteModal">
+  <div class="modal">
+    <div class="modal-head"><h2>Удалить задание?</h2><button class="close" id="closeDelete">×</button></div>
+    <p id="deleteText" class="subheading"></p>
+    <div class="modal-actions">
+      <button class="btn secondary" id="cancelDelete">Отмена</button>
+      <button class="btn danger" id="confirmDelete">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Money animation overlay -->
+<div class="money-overlay" id="moneyOverlay">
+  <div class="money-particles" id="moneyParticles"></div>
+  <div class="money-circle">✓</div>
+  <div class="money-amount" id="moneyAmount">+0 ₽</div>
+  <div class="money-label">ЗАЧИСЛЕНО</div>
+  <div class="money-task" id="moneyTask"></div>
+</div>
+
+<!-- Weekly tracker modal -->
+<div class="modal-backdrop" id="trackerModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="trackerTitle">Трекер дней</h2>
+      <button class="close" id="closeTracker">×</button>
+    </div>
+    <p id="trackerDesc" class="subheading" style="margin-bottom:4px"></p>
+    <div class="tracker-progress" id="trackerProgress">0 / 7 дней</div>
+    <div class="day-track" id="dayTrack"></div>
+    <p class="notice">Отмечай каждый день, когда выполняешь условие. Когда все дни отмечены — можно завершить испытание.</p>
+    <div class="modal-actions">
+      <button class="btn secondary" id="closeTracker2">Закрыть</button>
+      <button class="btn" id="finishFromTracker" style="display:none">Завершить и получить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Achievement unlock -->
+<div class="ach-popup" id="achPopup">
+  <div class="ach-popup-card">
+    <div class="ach-popup-medal" id="achPopupMedal">🏆</div>
+    <div class="ach-popup-title" id="achPopupTitle">Достижение!</div>
+    <div class="ach-popup-desc" id="achPopupDesc"></div>
+    <button class="btn" id="achPopupClose" style="margin-top:18px;width:100%">Круто!</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const KEY = 'project10m_v2';
+  const DEFAULT_CATEGORIES = ['Образование','Здоровье','Саморазвитие','Продуктивность','Личное'];
+
+  // Безопасное хранилище: localStorage или память (если песочница / запрет)
+  const memoryStore = {};
+  function canUseLocalStorage() {
+    try {
+      const t = '__p10m_test__';
+      window.localStorage.setItem(t, '1');
+      window.localStorage.removeItem(t);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  const useLS = canUseLocalStorage();
+  const storage = {
+    getItem(k) {
+      try {
+        if (useLS) return window.localStorage.getItem(k);
+      } catch (e) {}
+      return memoryStore[k] ?? null;
+    },
+    setItem(k, v) {
+      try {
+        if (useLS) {
+          window.localStorage.setItem(k, v);
+          return;
+        }
+      } catch (e) {}
+      memoryStore[k] = v;
+    }
+  };
+
+  // Пул для случайных заданий (можно редактировать в настройках)
+  const DEFAULT_POOL = [
+    {title:'30 минут учёбы / чтения', category:'Образование', reward:30000, type:'daily', desc:'Без отвлечений на телефон'},
+    {title:'Сделать зарядку или прогулку 20 мин', category:'Здоровье', reward:25000, type:'daily', desc:'Любая активность'},
+    {title:'Выпить 1,5–2 литра воды', category:'Здоровье', reward:15000, type:'daily', desc:'В течение дня'},
+    {title:'Убрать рабочее место / комнату', category:'Продуктивность', reward:20000, type:'daily', desc:'Порядок = ясная голова'},
+    {title:'Не заходить в соцсети 3 часа', category:'Саморазвитие', reward:35000, type:'daily', desc:'Сфокусированное время'},
+    {title:'Записать 3 цели на день утром', category:'Продуктивность', reward:15000, type:'daily', desc:'И выполнить хотя бы 2'},
+    {title:'Ложиться спать до 23:30', category:'Здоровье', reward:40000, type:'daily', desc:'Режим — сила'},
+    {title:'Пройти 8000 шагов', category:'Здоровье', reward:30000, type:'daily', desc:''},
+    {title:'Выучить 10 новых слов / терминов', category:'Образование', reward:25000, type:'daily', desc:''},
+    {title:'Медитация или дыхание 10 мин', category:'Саморазвитие', reward:20000, type:'daily', desc:''},
+    {title:'Неделя без сладкого / фастфуда', category:'Здоровье', reward:150000, type:'weekly', desc:'7 дней подряд'},
+    {title:'5 тренировок за неделю', category:'Здоровье', reward:200000, type:'weekly', desc:'Любая физическая активность'},
+    {title:'Прочитать 50+ страниц книги', category:'Образование', reward:120000, type:'weekly', desc:''},
+    {title:'Закрыть одну важную учебную тему', category:'Образование', reward:180000, type:'weekly', desc:'С пониманием, не «прочитал»'},
+    {title:'7 дней подряд выполнять утренний ритуал', category:'Саморазвитие', reward:250000, type:'weekly', desc:'Определи свой ритуал заранее'},
+  ];
+
+  const defaultState = () => ({
+    balance: 0,
+    earned: 0,
+    goal: 10000000,
+    projectName: 'PROJECT 10M',
+    weekDays: 7, // длина «недели» для недельных заданий (5–14)
+    categories: [...DEFAULT_CATEGORIES],
+    tasks: [],
+    pool: DEFAULT_POOL.map((x,i) => ({...x, id: 'pool'+i})),
+    transactions: [],
+    completed: 0,
+    streak: 0,
+    lastActiveDate: null,
+    lastQuestDate: null,
+    unlockedAchievements: [],
+  });
+
+  let state = loadState();
+  let filter = 'Все';
+  let pendingId = null;
+
+  const $ = id => document.getElementById(id);
+  const money = n => new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
+  const shortMoney = n => {
+    if (n >= 1e6) return (n/1e6).toLocaleString('ru-RU',{maximumFractionDigits:1}) + ' млн ₽';
+    if (n >= 1e3) return (n/1e3).toLocaleString('ru-RU',{maximumFractionDigits:0}) + ' тыс. ₽';
+    return money(n);
+  };
+  const dateText = d => new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(d));
+  const todayStr = () => new Date().toISOString().slice(0,10);
+
+  function loadState() {
+    try {
+      const raw = storage.getItem(KEY);
+      if (!raw) return defaultState();
+      const s = JSON.parse(raw);
+      return {
+        ...defaultState(),
+        ...s,
+        categories: Array.isArray(s.categories) ? s.categories : DEFAULT_CATEGORIES,
+        tasks: Array.isArray(s.tasks) ? s.tasks : [],
+        pool: Array.isArray(s.pool) && s.pool.length ? s.pool : DEFAULT_POOL.map((x,i)=>({...x,id:'pool'+i})),
+        transactions: Array.isArray(s.transactions) ? s.transactions : [],
+      };
+    } catch { return defaultState(); }
+  }
+  function save() { storage.setItem(KEY, JSON.stringify(state)); }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  // Streak
+  function updateStreak() {
+    const today = todayStr();
+    if (state.lastActiveDate === today) return;
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yStr = yesterday.toISOString().slice(0,10);
+    if (state.lastActiveDate === yStr) state.streak = (state.streak || 0) + 1;
+    else state.streak = 1;
+    state.lastActiveDate = today;
+  }
+
+  // Deadline helpers: from moment of start
+  function endOfDay() {
+    const d = new Date();
+    d.setHours(23,59,59,999);
+    return d.toISOString();
+  }
+  // N full days from now (default weekDays), ending at 23:59 of last day
+  function endAfterDays(n) {
+    const days = Math.max(1, Number(n) || state.weekDays || 7);
+    const d = new Date();
+    d.setDate(d.getDate() + (days - 1)); // день 1 = сегодня, день N = сегодня+(N-1)
+    d.setHours(23,59,59,999);
+    return d.toISOString();
+  }
+  function weekLength() { return Math.max(1, Math.min(14, Number(state.weekDays) || 7)); }
+
+  // Generate random quests
+  function rollDailyQuests(force = false) {
+    const today = todayStr();
+    if (!force && state.lastQuestDate === today) {
+      toast('Задания на сегодня уже сгенерированы');
+      return;
+    }
+    // Remove old unfinished daily quests from previous days
+    state.tasks = state.tasks.filter(t => {
+      if (t.source !== 'quest') return true;
+      if (t.done || t.status === 'in_progress') return true;
+      if (t.type === 'daily' && t.questDate !== today) return false;
+      return true;
+    });
+
+    const dailyPool = state.pool.filter(p => p.type === 'daily');
+    const weeklyPool = state.pool.filter(p => p.type === 'weekly');
+    const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+
+    const pickDaily = shuffle(dailyPool).slice(0, 3);
+    const pickWeekly = shuffle(weeklyPool).slice(0, 2);
+
+    pickDaily.forEach(p => {
+      state.tasks.unshift({
+        id: 'q' + Date.now() + Math.random().toString(36).slice(2,6),
+        title: p.title,
+        category: p.category,
+        reward: p.reward,
+        desc: p.desc || '',
+        type: 'daily',
+        source: 'quest',
+        questDate: today,
+        status: 'available', // available | in_progress | done
+        deadline: null,
+        done: false,
+      });
+    });
+    pickWeekly.forEach(p => {
+      // Don't duplicate same weekly title if already active
+      if (state.tasks.some(t => t.title === p.title && !t.done && t.type === 'weekly')) return;
+      state.tasks.unshift({
+        id: 'q' + Date.now() + Math.random().toString(36).slice(2,6),
+        title: p.title,
+        category: p.category,
+        reward: p.reward,
+        desc: p.desc || '',
+        type: 'weekly',
+        days: weekLength(),
+        source: 'quest',
+        questDate: today,
+        status: 'available',
+        deadline: null,
+        dayLog: {},
+        done: false,
+      });
+    });
+
+    state.lastQuestDate = today;
+    save();
+    render();
+    toast('🎲 Новые испытания готовы!');
+  }
+
+  function render() {
+    $('balance').textContent = new Intl.NumberFormat('ru-RU').format(state.balance);
+    $('earned').textContent = money(state.earned);
+    $('completedCount').textContent = state.completed;
+    $('streak').textContent = (state.streak || 0) + ' 🔥';
+    const pct = Math.min(100, state.goal > 0 ? state.balance / state.goal * 100 : 0);
+    $('progressFill').style.width = pct + '%';
+    $('progressText').textContent = pct.toLocaleString('ru-RU',{maximumFractionDigits:1}) + '%';
+    $('goalLabel').textContent = 'ЦЕЛЬ: ' + money(state.goal);
+    $('projectName').value = state.projectName;
+    $('goalInput').value = state.goal;
+    if ($('weekDaysInput')) $('weekDaysInput').value = weekLength();
+
+    const activeQuests = state.tasks.filter(t => t.source === 'quest' && !t.done);
+    $('questBannerSub').textContent = activeQuests.length
+      ? `Сейчас активных квестов: ${activeQuests.length}`
+      : 'Нажми 🎲 сверху, чтобы получить случайные испытания';
+
+    renderHomeTasks();
+    renderTasks();
+    renderRecent();
+    renderHistory();
+    renderAchievements();
+    renderCategories();
+    renderPool();
+  }
+
+  function daysDone(t) {
+    if (!t.dayLog) return 0;
+    return Object.values(t.dayLog).filter(Boolean).length;
+  }
+
+  function statusLabel(t) {
+    if (t.done) return '✓ Выполнено';
+    if (t.status === 'in_progress') {
+      if (t.type === 'weekly') {
+        const need = t.days || weekLength();
+        const done = daysDone(t);
+        return `📅 ${done}/${need} дн.`;
+      }
+      if (t.deadline) {
+        const left = new Date(t.deadline) - Date.now();
+        if (left < 0) return '⏰ Просрочено';
+        const h = Math.floor(left / 3600000);
+        const m = Math.floor((left % 3600000) / 60000);
+        return h > 0 ? `⏳ ${h}ч ${m}м` : `⏳ ${m}м`;
+      }
+      return 'В процессе';
+    }
+    return 'Доступно';
+  }
+
+  function typeBadge(t) {
+    if (t.type === 'daily') return '<span class="badge daily">День</span>';
+    if (t.type === 'weekly') {
+      const d = t.days || weekLength();
+      return `<span class="badge weekly">${d} дн.</span>`;
+    }
+    return `<span class="badge cat">${escapeHtml(t.category)}</span>`;
+  }
+
+  function renderHomeTasks() {
+    const el = $('homeTasks');
+    const active = state.tasks.filter(t => !t.done).slice(0, 5);
+    if (!active.length) {
+      el.innerHTML = '<div class="empty"><div class="empty-icon">◈</div>Нет активных испытаний.<br>Нажми 🎲 или создай своё.</div>';
+      return;
+    }
+    el.innerHTML = active.map(t => `
+      <div class="home-task">
+        <div class="home-task-mark">${t.status === 'in_progress' ? '⏳' : '◈'}</div>
+        <div class="home-task-copy">
+          <div class="home-task-title">${escapeHtml(t.title)}</div>
+          <div class="home-task-meta">${statusLabel(t)} · ${escapeHtml(t.category)}</div>
+        </div>
+        <div class="home-task-reward" style="color:var(--green);font-weight:800;font-size:12px">+${shortMoney(t.reward)}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderTasks() {
+    const filters = ['Все', 'Активные', 'В процессе', ...state.categories];
+    $('taskFilters').innerHTML = filters.map(f =>
+      `<button class="chip ${filter === f ? 'active' : ''}" data-filter="${escapeHtml(f)}">${escapeHtml(f)}</button>`
+    ).join('');
+
+    let list = state.tasks;
+    if (filter === 'Активные') list = list.filter(t => !t.done);
+    else if (filter === 'В процессе') list = list.filter(t => t.status === 'in_progress' && !t.done);
+    else if (filter !== 'Все') list = list.filter(t => t.category === filter);
+
+    $('taskList').innerHTML = list.length ? list.map(t => {
+      const cls = t.done ? 'done' : (t.status === 'in_progress' ? 'in-progress' : '');
+      let actions = '';
+      if (t.done) {
+        actions = `<button class="btn ghost small" data-delete="${t.id}">Удалить</button>`;
+      } else if (t.status === 'in_progress') {
+        const trackBtn = t.type === 'weekly'
+          ? `<button class="btn secondary small" data-track="${t.id}">Дни</button>`
+          : '';
+        actions = `
+          ${trackBtn}
+          <button class="btn small" data-finish="${t.id}">Завершить</button>
+          <button class="btn ghost small" data-edit="${t.id}">⋯</button>
+          <button class="btn danger small" data-delete="${t.id}">✕</button>`;
+      } else {
+        actions = `
+          <button class="btn gold small" data-start="${t.id}">Начать</button>
+          <button class="btn ghost small" data-edit="${t.id}">⋯</button>
+          <button class="btn danger small" data-delete="${t.id}">✕</button>`;
+      }
+      return `
+        <article class="task-card ${cls}" ${t.type === 'weekly' && t.status === 'in_progress' ? `data-open-track="${t.id}"` : ''}>
+          <div class="task-top">
+            ${typeBadge(t)}
+            <span class="status">${statusLabel(t)}</span>
+          </div>
+          <h3>${escapeHtml(t.title)}</h3>
+          <div class="task-desc">${escapeHtml(t.desc || 'Без описания')}</div>
+          <div class="task-bottom">
+            <span class="reward">+${money(t.reward)}</span>
+            <div class="task-actions">${actions}</div>
+          </div>
+        </article>`;
+    }).join('') : '<div class="empty" style="grid-column:1/-1"><div class="empty-icon">✅</div>Нет заданий. Создай или сгенерируй 🎲</div>';
+  }
+
+  function renderRecent() {
+    const el = $('recentTransactions');
+    el.innerHTML = state.transactions.length
+      ? state.transactions.slice(0, 4).map(txMarkup).join('')
+      : '<div class="empty"><div class="empty-icon">✦</div>Пока операций нет</div>';
+  }
+
+  function txMarkup(t) {
+    const pos = t.type === 'income';
+    return `<div class="transaction">
+      <div class="tx-icon">${pos ? '↗' : '↘'}</div>
+      <div class="tx-info">
+        <div class="tx-title">${escapeHtml(t.title)}</div>
+        <div class="tx-date">${dateText(t.date)}</div>
+      </div>
+      <div class="tx-amount ${pos ? 'positive' : 'negative'}">${pos ? '+' : '−'}${money(t.amount)}</div>
+    </div>`;
+  }
+
+  function renderHistory() {
+    const type = $('historyFilter').value;
+    const arr = state.transactions.filter(t => type === 'all' || t.type === type);
+    $('allTransactions').innerHTML = arr.length
+      ? arr.map(txMarkup).join('')
+      : '<div class="empty">Операций пока нет</div>';
+  }
+
+  function getAchievements() {
+    return [
+      {id:'first', medal:'🌱', title:'Первый шаг', desc:'Выполнить 1 испытание', ok: state.completed >= 1},
+      {id:'three', medal:'📚', title:'Три победы', desc:'Выполнить 3 испытания', ok: state.completed >= 3},
+      {id:'ten', medal:'🏅', title:'Десять побед', desc:'Выполнить 10 испытаний', ok: state.completed >= 10},
+      {id:'streak3', medal:'🔥', title:'Серия 3', desc:'3 дня подряд', ok: state.streak >= 3},
+      {id:'m1', medal:'💜', title:'Первый миллион', desc:'Накопить 1 000 000 ₽', ok: state.balance >= 1e6},
+      {id:'m5', medal:'🚀', title:'На полпути', desc:'5 000 000 ₽', ok: state.balance >= 5e6},
+      {id:'m10', medal:'👑', title:'PROJECT 10M', desc:'10 000 000 ₽', ok: state.balance >= 1e7},
+      {id:'quest5', medal:'🎲', title:'Квестер', desc:'Сгенерировать задания 5 раз', ok: (state.questRolls || 0) >= 5},
+    ];
+  }
+
+  function checkNewAchievements() {
+    if (!Array.isArray(state.unlockedAchievements)) state.unlockedAchievements = [];
+    const newly = [];
+    getAchievements().forEach(a => {
+      if (a.ok && !state.unlockedAchievements.includes(a.id)) {
+        state.unlockedAchievements.push(a.id);
+        newly.push(a);
+      }
+    });
+    if (newly.length) {
+      save();
+      showAchievementPopup(newly[0]);
+    }
+  }
+
+  function showAchievementPopup(a) {
+    $('achPopupMedal').textContent = a.medal;
+    $('achPopupTitle').textContent = a.title;
+    $('achPopupDesc').textContent = a.desc + ' — получено!';
+    $('achPopup').classList.add('show');
+  }
+  $('achPopupClose').onclick = () => $('achPopup').classList.remove('show');
+  $('achPopup').addEventListener('click', e => { if (e.target === $('achPopup')) $('achPopup').classList.remove('show'); });
+
+  function renderAchievements() {
+    const items = getAchievements();
+    $('achievementGrid').innerHTML = items.map(a =>
+      `<div class="achievement ${a.ok ? 'unlocked' : ''}">
+        <div class="medal">${a.medal}</div>
+        <h3>${a.title}</h3>
+        <p>${a.desc}${a.ok ? ' · ✓' : ''}</p>
+      </div>`
+    ).join('');
+  }
+
+  function renderCategories() {
+    $('taskCategory').innerHTML = state.categories.map(c =>
+      `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`
+    ).join('');
+    $('categorySettings').innerHTML = state.categories.map(c =>
+      `<div class="setting-row">
+        <span>${escapeHtml(c)}</span>
+        <button class="btn ghost small" data-remove-category="${escapeHtml(c)}">Удалить</button>
+      </div>`
+    ).join('');
+  }
+
+  function renderPool() {
+    const el = $('poolList');
+    if (!state.pool.length) {
+      el.innerHTML = '<p class="notice">Пул пуст</p>';
+      return;
+    }
+    el.innerHTML = state.pool.map(p =>
+      `<div class="setting-row" style="align-items:flex-start">
+        <div>
+          <div style="font-size:12px;font-weight:700">${escapeHtml(p.title)}</div>
+          <div style="font-size:10px;color:var(--muted)">${p.type === 'weekly' ? 'Неделя' : 'День'} · ${money(p.reward)}</div>
+        </div>
+        <button class="btn ghost small" data-remove-pool="${p.id}">✕</button>
+      </div>`
+    ).join('');
+  }
+
+  // Navigation
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === name));
+    if (name === 'history') renderHistory();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+  document.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
+
+  // Modals helpers
+  function syncDaysVisibility() {
+    const weekly = $('taskType').value === 'weekly';
+    $('taskDaysGroup').style.display = weekly ? 'block' : 'none';
+    if (weekly && !$('taskDays').value) $('taskDays').value = weekLength();
+  }
+  function openTaskModal(task) {
+    $('taskForm').reset();
+    $('editTaskId').value = task?.id || '';
+    $('modalTitle').textContent = task ? 'Редактировать' : 'Новое испытание';
+    if (task) {
+      $('taskTitle').value = task.title;
+      $('taskCategory').value = task.category;
+      $('taskReward').value = task.reward;
+      $('taskDesc').value = task.desc || '';
+      $('taskType').value = task.type || 'custom';
+      $('taskDays').value = task.days || weekLength();
+    } else {
+      $('taskDays').value = weekLength();
+    }
+    syncDaysVisibility();
+    $('taskModal').classList.add('open');
+    setTimeout(() => $('taskTitle').focus(), 50);
+  }
+  function closeModal() { $('taskModal').classList.remove('open'); }
+  $('taskType').addEventListener('change', syncDaysVisibility);
+
+  $('addTaskBtn').onclick = () => openTaskModal();
+  $('quickAdd').onclick = () => { showPage('tasks'); openTaskModal(); };
+  $('closeModal').onclick = $('cancelModal').onclick = closeModal;
+  $('taskModal').addEventListener('click', e => { if (e.target === $('taskModal')) closeModal(); });
+
+  $('taskForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const title = $('taskTitle').value.trim();
+    const reward = Number($('taskReward').value);
+    const category = $('taskCategory').value;
+    const type = $('taskType').value;
+    const desc = $('taskDesc').value.trim();
+    let days = Number($('taskDays').value) || weekLength();
+    days = Math.max(3, Math.min(14, days));
+    if (!title || !Number.isFinite(reward) || reward <= 0) {
+      toast('Проверь название и награду');
+      return;
+    }
+    const id = $('editTaskId').value;
+    if (id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) {
+        t.title = title; t.category = category; t.reward = reward; t.desc = desc; t.type = type;
+        if (type === 'weekly') t.days = days;
+      }
+    } else {
+      state.tasks.unshift({
+        id: 't' + Date.now(),
+        title, category, reward, desc, type,
+        days: type === 'weekly' ? days : undefined,
+        dayLog: {},
+        source: 'manual',
+        status: 'available',
+        deadline: null,
+        done: false,
+      });
+    }
+    save(); render(); closeModal();
+    toast(id ? 'Обновлено' : 'Испытание добавлено');
+  });
+
+  // Weekly day tracker
+  let trackerTaskId = null;
+  function openTracker(id) {
+    const t = state.tasks.find(x => x.id === id);
+    if (!t || t.type !== 'weekly') return;
+    trackerTaskId = id;
+    if (!t.dayLog) t.dayLog = {};
+    const need = t.days || weekLength();
+    const start = t.startedAt ? new Date(t.startedAt) : new Date();
+    start.setHours(0,0,0,0);
+    $('trackerTitle').textContent = t.title;
+    $('trackerDesc').textContent = t.desc || 'Отмечай дни выполнения';
+    const done = daysDone(t);
+    $('trackerProgress').textContent = `${done} / ${need} дней`;
+    let cells = '';
+    for (let i = 0; i < need; i++) {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      const key = d.toISOString().slice(0,10);
+      const isDone = !!t.dayLog[key];
+      const isToday = key === todayStr();
+      cells += `<button type="button" class="day-cell ${isDone ? 'done' : ''} ${isToday ? 'today' : ''}" data-day="${key}">
+        <span class="num">${i + 1}</span>
+        <span>${isDone ? '✓' : (isToday ? 'сегодня' : '')}</span>
+      </button>`;
+    }
+    $('dayTrack').innerHTML = cells;
+    const canFinish = done >= need;
+    $('finishFromTracker').style.display = canFinish && !t.done ? 'inline-flex' : 'none';
+    $('trackerModal').classList.add('open');
+  }
+  function closeTracker() { $('trackerModal').classList.remove('open'); trackerTaskId = null; }
+  $('closeTracker').onclick = $('closeTracker2').onclick = closeTracker;
+  $('trackerModal').addEventListener('click', e => { if (e.target === $('trackerModal')) closeTracker(); });
+  $('dayTrack').addEventListener('click', e => {
+    const cell = e.target.closest('[data-day]');
+    if (!cell || !trackerTaskId) return;
+    const t = state.tasks.find(x => x.id === trackerTaskId);
+    if (!t || t.done) return;
+    if (!t.dayLog) t.dayLog = {};
+    const key = cell.dataset.day;
+    t.dayLog[key] = !t.dayLog[key];
+    save();
+    openTracker(trackerTaskId); // re-render
+    render();
+  });
+  $('finishFromTracker').onclick = () => {
+    if (!trackerTaskId) return;
+    pendingId = trackerTaskId;
+    const t = state.tasks.find(x => x.id === pendingId);
+    closeTracker();
+    if (!t) return;
+    $('completeText').textContent = `Зачислить ${money(t.reward)} за «${t.title}»?`;
+    $('completeModal').classList.add('open');
+  };
+
+  // Task list actions
+  $('taskList').addEventListener('click', e => {
+    const start = e.target.closest('[data-start]');
+    const finish = e.target.closest('[data-finish]');
+    const edit = e.target.closest('[data-edit]');
+    const del = e.target.closest('[data-delete]');
+    const track = e.target.closest('[data-track]');
+
+    if (track) { openTracker(track.dataset.track); return; }
+    if (start) {
+      pendingId = start.dataset.start;
+      const t = state.tasks.find(x => x.id === pendingId);
+      if (!t) return;
+      $('startText').textContent = `«${t.title}» — награда ${money(t.reward)}`;
+      const days = t.type === 'weekly' ? (t.days || weekLength()) : 1;
+      $('startDeadline').textContent = t.type === 'weekly'
+        ? `Срок: ${days} дней с сегодня (день 1 = сегодня, до 23:59 последнего дня)`
+        : 'Срок: до конца сегодняшнего дня (23:59)';
+      $('startModal').classList.add('open');
+    }
+    if (finish) {
+      pendingId = finish.dataset.finish;
+      const t = state.tasks.find(x => x.id === pendingId);
+      if (!t) return;
+      if (t.type === 'weekly' && daysDone(t) < (t.days || weekLength())) {
+        toast(`Отметь все дни: ${daysDone(t)}/${t.days || weekLength()}`);
+        openTracker(t.id);
+        return;
+      }
+      $('completeText').textContent = `Зачислить ${money(t.reward)} за «${t.title}»?`;
+      $('completeModal').classList.add('open');
+    }
+    if (edit) {
+      const t = state.tasks.find(x => x.id === edit.dataset.edit);
+      if (t) openTaskModal(t);
+    }
+    if (del) {
+      pendingId = del.dataset.delete;
+      const t = state.tasks.find(x => x.id === pendingId);
+      if (!t) return;
+      $('deleteText').textContent = `Удалить «${t.title}»? Это действие нельзя отменить.`;
+      $('deleteModal').classList.add('open');
+    }
+  });
+
+  // Start task
+  $('closeStart').onclick = $('cancelStart').onclick = () => { $('startModal').classList.remove('open'); pendingId = null; };
+  $('confirmStart').onclick = () => {
+    const t = state.tasks.find(x => x.id === pendingId);
+    if (!t || t.done) { $('startModal').classList.remove('open'); return; }
+    t.status = 'in_progress';
+    const days = t.type === 'weekly' ? (t.days || weekLength()) : 1;
+    t.days = days;
+    t.deadline = t.type === 'weekly' ? endAfterDays(days) : endOfDay();
+    t.startedAt = new Date().toISOString();
+    t.dayLog = t.dayLog || {}; // { '2026-12-20': true, ... }
+    save(); render();
+    $('startModal').classList.remove('open');
+    pendingId = null;
+    toast(t.type === 'weekly' ? `Начато! Срок: ${days} дн.` : 'Испытание начато! Удачи 💪');
+  };
+
+  // Complete task + money animation
+  function playMoneyAnimation(amount, title) {
+    const overlay = $('moneyOverlay');
+    const particles = $('moneyParticles');
+    particles.innerHTML = '';
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const angle = (i / 18) * Math.PI * 2;
+      const dist = 80 + Math.random() * 100;
+      p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+      p.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+      p.style.left = '50%';
+      p.style.top = '40%';
+      p.style.animationDelay = (Math.random() * 0.3) + 's';
+      p.style.background = i % 3 === 0 ? 'var(--gold)' : 'var(--green)';
+      particles.appendChild(p);
+    }
+    $('moneyAmount').textContent = '+' + money(amount);
+    $('moneyTask').textContent = title;
+    overlay.classList.add('show');
+    setTimeout(() => {
+      overlay.classList.remove('show');
+    }, 2200);
+  }
+
+  $('closeComplete').onclick = $('cancelComplete').onclick = () => { $('completeModal').classList.remove('open'); pendingId = null; };
+  $('confirmComplete').onclick = () => {
+    const t = state.tasks.find(x => x.id === pendingId);
+    if (!t || t.done) { $('completeModal').classList.remove('open'); return; }
+    const now = new Date().toISOString();
+    t.done = true;
+    t.status = 'done';
+    state.earned += t.reward;
+    state.balance += t.reward;
+    state.completed++;
+    updateStreak();
+    state.transactions.unshift({
+      id: 'tx' + Date.now(),
+      title: t.title,
+      amount: t.reward,
+      type: 'income',
+      date: now,
+      taskId: t.id,
+    });
+    save();
+    render();
+    $('completeModal').classList.remove('open');
+    pendingId = null;
+    playMoneyAnimation(t.reward, t.title);
+    setTimeout(() => checkNewAchievements(), 2400);
+  };
+
+  // Delete
+  $('closeDelete').onclick = $('cancelDelete').onclick = () => { $('deleteModal').classList.remove('open'); pendingId = null; };
+  $('confirmDelete').onclick = () => {
+    state.tasks = state.tasks.filter(t => t.id !== pendingId);
+    save(); render();
+    $('deleteModal').classList.remove('open');
+    pendingId = null;
+    toast('Задание удалено');
+  };
+
+  // Filters
+  $('taskFilters').addEventListener('click', e => {
+    const b = e.target.closest('[data-filter]');
+    if (b) { filter = b.dataset.filter; renderTasks(); }
+  });
+  $('historyFilter').onchange = renderHistory;
+
+  // Roll quests
+  function doRoll() {
+    rollDailyQuests(true);
+    state.questRolls = (state.questRolls || 0) + 1;
+    save();
+  }
+  $('rollQuests').onclick = doRoll;
+  $('rollQuests2').onclick = doRoll;
+
+  // Settings
+  $('saveSettings').onclick = () => {
+    const goal = Number($('goalInput').value);
+    const name = $('projectName').value.trim();
+    let wd = Number($('weekDaysInput').value) || 7;
+    wd = Math.max(3, Math.min(14, wd));
+    if (!name || !Number.isFinite(goal) || goal <= 0) { toast('Проверь данные'); return; }
+    state.goal = goal;
+    state.projectName = name;
+    state.weekDays = wd;
+    document.querySelector('.brand-name').textContent = name.toUpperCase();
+    save(); render();
+    toast('Сохранено');
+  };
+
+  $('addCategory').onclick = () => {
+    const c = $('newCategory').value.trim();
+    if (!c) return;
+    if (state.categories.some(x => x.toLowerCase() === c.toLowerCase())) { toast('Уже есть'); return; }
+    state.categories.push(c);
+    $('newCategory').value = '';
+    save(); render();
+    toast('Категория добавлена');
+  };
+
+  $('categorySettings').addEventListener('click', e => {
+    const b = e.target.closest('[data-remove-category]');
+    if (!b) return;
+    const c = b.dataset.removeCategory;
+    if (state.tasks.some(t => t.category === c && !t.done)) {
+      toast('Сначала удали/перенеси задания этой категории');
+      return;
+    }
+    if (state.categories.length <= 1) { toast('Нужна хотя бы одна'); return; }
+    state.categories = state.categories.filter(x => x !== c);
+    save(); render();
+  });
+
+  // Pool management
+  $('poolList').addEventListener('click', e => {
+    const b = e.target.closest('[data-remove-pool]');
+    if (!b) return;
+    state.pool = state.pool.filter(p => p.id !== b.dataset.removePool);
+    save(); renderPool();
+    toast('Удалено из пула');
+  });
+
+  $('addPoolItem').onclick = () => {
+    const title = prompt('Название задания для пула:');
+    if (!title || !title.trim()) return;
+    const reward = Number(prompt('Награда (число):', '30000'));
+    if (!Number.isFinite(reward) || reward <= 0) return;
+    const type = confirm('Это недельное задание? (Отмена = дневное)') ? 'weekly' : 'daily';
+    state.pool.push({
+      id: 'pool' + Date.now(),
+      title: title.trim(),
+      category: state.categories[0] || 'Личное',
+      reward,
+      type,
+      desc: '',
+    });
+    save(); renderPool();
+    toast('Добавлено в пул');
+  };
+
+  // Export / Import / Reset
+  $('exportData').onclick = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'project-10m-backup.json'; a.click();
+    URL.revokeObjectURL(url);
+    toast('Экспорт готов');
+  };
+  $('importData').onclick = () => $('importFile').click();
+  $('importFile').onchange = async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      state = {...defaultState(), ...parsed};
+      save(); render();
+      toast('Импорт успешен');
+    } catch { toast('Ошибка файла'); }
+    e.target.value = '';
+  };
+  $('resetData').onclick = () => {
+    if (confirm('Сбросить весь проект? Это удалит баланс, задания и историю.')) {
+      state = defaultState();
+      save(); render();
+      toast('Проект сброшен');
+    }
+  };
+
+  // Init
+  document.querySelector('.brand-name').textContent = state.projectName.toUpperCase();
+  render();
+
+  // Soft prompt once a day
+  if (state.lastQuestDate !== todayStr() && state.pool.length) {
+    setTimeout(() => toast('☀️ Новое утро! Нажми 🎲 для заданий на день'), 1500);
+  }
+})();
+</script>
+</body>
+</html>
